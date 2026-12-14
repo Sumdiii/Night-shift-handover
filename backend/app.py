@@ -1,36 +1,39 @@
 
-from collections import defaultdict
-from pathlib import Path
-
-from flask import Flask, jsonify
+from flask import Flask, jsonify, send_from_directory
 from flask_cors import CORS
+from pathlib import Path
 
 from detection import load_cells, load_readings, run_detection
 
-ROOT = Path(__file__).resolve().parents[1]
-FRONTEND_DIR = ROOT / "frontend"
-
-app = Flask(
-    __name__,
-    static_folder=str(FRONTEND_DIR),
-    static_url_path=""
-)
+app = Flask(__name__)
 CORS(app)
 
-# Load detection results when Flask starts
+BASE_DIR = Path(__file__).resolve().parent.parent
+FRONTEND_DIR = BASE_DIR / "frontend"
+
 results = run_detection()
 
 
 @app.route("/")
 def home():
-    return app.send_static_file("index.html")
+    return send_from_directory(FRONTEND_DIR, "index.html")
 
 
-@app.route("/api/health")
-def health():
+@app.route("/style.css")
+def stylesheet():
+    return send_from_directory(FRONTEND_DIR, "style.css")
+
+
+@app.route("/script.js")
+def javascript():
+    return send_from_directory(FRONTEND_DIR, "script.js")
+
+
+@app.route("/api/status")
+def status():
     return jsonify({
-        "message": "Night Shift Handover API",
-        "status": "running"
+        "status": "running",
+        "message": "Night Shift Handover API"
     })
 
 
@@ -39,31 +42,23 @@ def overview():
     incidents = results["incidents"]
     sleeping = results["sleeping_cells"]
 
-    total_traffic_bytes = sum(
+    total_bytes = sum(
         item["traffic_bytes"] for item in results["traffic"]
     )
 
     return jsonify({
         "total_cells": len(load_cells()),
         "cells_with_readings": len(load_readings()),
-
-        # Assignment specifies 1 GB = 1,000,000,000 bytes
-        "total_traffic_gb": round(
-            total_traffic_bytes / 1_000_000_000, 3
-        ),
-
+        "total_traffic_gb": round(total_bytes / 1_000_000_000, 3),
         "total_incidents": len(incidents),
-
         "planned_incidents": sum(
             item["classification"] == "Planned"
             for item in incidents
         ),
-
         "unplanned_incidents": sum(
             item["classification"] == "Unplanned"
             for item in incidents
         ),
-
         "sleeping_cell_suspects": len(sleeping),
         "prb_averages": results["prb_averages"]
     })
@@ -91,32 +86,10 @@ def traffic():
     ])
 
 
-@app.route("/api/traffic-summary")
-def traffic_summary():
-    buckets = defaultdict(int)
-
-    for item in results["traffic"]:
-        timestamp = item["time"]
-        bucket_time = timestamp.replace(
-            minute=(timestamp.minute // 30) * 30,
-            second=0,
-            microsecond=0
-        )
-        buckets[bucket_time] += item["traffic_bytes"]
-
-    return jsonify([
-        {
-            "time": timestamp.isoformat(),
-            "traffic_bytes": traffic_bytes
-        }
-        for timestamp, traffic_bytes in sorted(buckets.items())
-    ])
-
-
 @app.route("/api/prb")
 def prb():
     return jsonify(results["prb_averages"])
 
 
 if __name__ == "__main__":
-    app.run(port=5000)
+    app.run(host="127.0.0.1", port=5000, debug=False)

@@ -25,44 +25,32 @@ Observed benchmark on this machine (279,062 rows):
 These are machine- and run-specific measurements; four workers were slower in
 this run.
 
-## Flask API
+## Run the dashboard locally
 
-Install the API dependencies and start the backend from the project root in
-PowerShell:
+From the project root in PowerShell, install the dependencies, add the CSV
+inputs to `data`, build the database, and start Flask:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe backend\pipeline.py --workers 4
 .\.venv\Scripts\python.exe backend\app.py
 ```
 
-The server calculates detection results once when it starts and serves the NOC
-dashboard at http://127.0.0.1:5000/. Open these endpoints while it is running:
+Open the dashboard at [http://127.0.0.1:5000/](http://127.0.0.1:5000/) while
+Flask is running. This address is local-only; visitors to GitHub cannot access
+your computer through it.
+
+The API calculates detection results at startup and provides these endpoints:
 
 | Endpoint | URL |
 | --- | --- |
 | Dashboard | http://127.0.0.1:5000/ |
-| Health | http://127.0.0.1:5000/api/health |
+| Status | http://127.0.0.1:5000/api/status |
 | Overview | http://127.0.0.1:5000/api/overview |
 | Incidents | http://127.0.0.1:5000/api/incidents |
 | Sleeping cells | http://127.0.0.1:5000/api/sleeping-cells |
 | Traffic | http://127.0.0.1:5000/api/traffic |
 | PRB averages | http://127.0.0.1:5000/api/prb |
 
-The dashboard uses `/api/traffic-summary` for its chart, which aggregates
-readings into 30-minute buckets. Raw per-cell intervals remain available from
-`/api/traffic`.
-
-## Streamlit dashboard
-
-The interactive dashboard is in `frontend/dashboard.py`. From the project root
-in PowerShell, install the dependencies and run it with:
-
-```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\streamlit.exe run frontend\dashboard.py
-```
-
-The dashboard opens at http://localhost:8501. Before running it, place
-`kpi_5min.csv`, `cells.csv`, and `maintenance.csv` in the `data` folder and
-build `data\network.db` using the KPI pipeline above. Data files and generated
-databases are excluded from Git; they are not included in the repository.
+The CSV inputs and generated database are excluded from Git and must be
+provided locally before running the pipeline and dashboard.

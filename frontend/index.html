@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1220">
+  <title>NOC | Night Shift Handover</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">N</div>
+        <div><strong>NETOPS</strong><span>OPERATIONS CENTER</span></div>
+      </div>
+      <div class="side-label">WORKSPACE</div>
+      <a class="nav-link active" href="#overview"><span>▦</span> Overview</a>
+      <a class="nav-link" href="#incidents"><span>◈</span> Incidents <b id="navIncidentCount">—</b></a>
+      <a class="nav-link" href="#sleeping"><span>◉</span> Sleeping cells</a>
+      <a class="nav-link" href="#performance"><span>⌁</span> Performance</a>
+      <div class="sidebar-bottom">
+        <div class="shift-card">
+          <div class="live-dot"></div>
+          <div><strong>Night shift</strong><span>Handover workspace</span></div>
+        </div>
+        <div class="sidebar-foot">NETWORK MONITORING<br>LOCAL ENVIRONMENT</div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">NETWORK OPERATIONS / SHIFT REPORT</div>
+          <h1>Night Shift Handover</h1>
+          <p class="subtitle">Network health, incidents and performance at a glance.</p>
+        </div>
+        <div class="top-actions">
+          <div class="status-pill"><span class="live-dot"></span><span id="connectionText">Connecting</span></div>
+          <button class="refresh-btn" id="refreshBtn" title="Refresh dashboard">↻ <span>Refresh</span></button>
+        </div>
+      </header>
+
+      <section id="overview">
+        <div class="section-heading">
+          <div><h2>Network overview</h2><p>Current dataset summary</p></div>
+          <span class="updated-label" id="lastUpdated">Waiting for API…</span>
+        </div>
+        <div class="metrics-grid">
+          <article class="metric-card"><div class="metric-top"><span>Total cells</span><span class="metric-icon blue">▦</span></div><strong id="totalCells">—</strong><small><span class="accent-blue" id="cellsWithReadings">—</span> cells reporting</small></article>
+          <article class="metric-card"><div class="metric-top"><span>Total traffic</span><span class="metric-icon purple">⌁</span></div><strong id="totalTraffic">—</strong><small>GB transferred · decimal units</small></article>
+          <article class="metric-card"><div class="metric-top"><span>Total incidents</span><span class="metric-icon orange">◈</span></div><strong id="totalIncidents">—</strong><small><span class="accent-orange" id="unplannedIncidents">—</span> unplanned incidents</small></article>
+          <article class="metric-card"><div class="metric-top"><span>Sleeping-cell suspects</span><span class="metric-icon red">◉</span></div><strong id="sleepingCount">—</strong><small>Require operator validation</small></article>
+        </div>
+      </section>
+
+      <section class="chart-grid" id="performance">
+        <article class="panel traffic-panel">
+          <div class="panel-heading"><div><h3>Traffic trend</h3><p>Aggregated traffic by time interval</p></div><span class="legend-chip"><i class="legend-blue"></i> Traffic (GB)</span></div>
+          <div class="chart-wrap"><canvas id="trafficChart"></canvas></div>
+        </article>
+        <article class="panel prb-panel">
+          <div class="panel-heading"><div><h3>Vendor PRB utilisation</h3><p>Average resource-block usage</p></div></div>
+          <div class="chart-wrap doughnut-wrap"><canvas id="prbChart"></canvas></div>
+          <div class="vendor-legend" id="vendorLegend"></div>
+        </article>
+      </section>
+
+      <section class="lower-grid">
+        <article class="panel" id="incidents">
+          <div class="panel-heading"><div><h3>Recent incidents</h3><p>Site-level incidents after overlap handling</p></div><a href="#incidents" class="text-link">Incident log</a></div>
+          <div class="table-scroll"><table><thead><tr><th>SITE / CELL</th><th>START</th><th>DURATION</th><th>CLASSIFICATION</th></tr></thead><tbody id="incidentRows"><tr><td colspan="4" class="empty">Loading incidents…</td></tr></tbody></table></div>
+        </article>
+        <article class="panel" id="sleeping">
+          <div class="panel-heading"><div><h3>Sleeping-cell watchlist</h3><p>Low recent traffic vs historical baseline</p></div><span class="count-badge" id="sleepingBadge">—</span></div>
+          <div id="sleepingList" class="sleeping-list"><div class="empty">Loading watchlist…</div></div>
+        </article>
+      </section>
+
+      <footer class="footer">
+        <span><i class="live-dot"></i> NOC dashboard · Flask API</span>
+        <span>Detection results are generated at server startup. Restart Flask after database or code changes.</span>
+      </footer>
+      <div id="errorBanner" class="error-banner hidden"></div>
+    </main>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
