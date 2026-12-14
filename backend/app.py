@@ -3,8 +3,7 @@ from flask import Flask, jsonify, send_from_directory
 from flask_cors import CORS
 from pathlib import Path
 
-from detection import load_cells, load_readings, run_detection
-
+from backend.detection import load_cells, load_readings, run_detection
 app = Flask(__name__)
 CORS(app)
 
